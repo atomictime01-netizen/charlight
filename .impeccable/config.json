@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-01T14:22:59.423Z",
+        "reason": "Claude decided: measured in browser at 1024px, h1 55px / h2 35px / body 17px (1.59x and 2.05x steps); sizes live in external style.css clamp()"
+      }
+    ]
+  }
+}

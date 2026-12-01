@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Charlight: clocks and 3D objects made of code</title>
+    <meta name="description" content="Make a clock from lit-up code, or turn a model, logo or word into a moving object made of characters. Export it as video. Runs in your browser." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5'%3E%3Crect width='5' height='5' rx='1' fill='%23111'/%3E%3Cpath d='M1 1h3v1H2v1h2v1H1z' fill='%23fff'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <a class="skip" href="#studio">Skip to the studio</a>
+    <div class="hero">
+      <canvas id="fog" aria-hidden="true"></canvas>
+      <header class="nav">
+        <a class="brand" href="./">
+          <svg viewBox="0 0 5 5" width="22" height="22" aria-hidden="true"><path d="M1 0h3v1H1zM0 1h1v3H0zM1 4h3v1H1zM4 1h1v1H4zM4 3h1v1H4z" /></svg>
+          Charlight
+        </a>
+        <nav aria-label="Main">
+          <a href="#studio" data-open="clock">Clock</a>
+          <a href="#studio" data-open="anim">3D objects</a>
+        </nav>
+        <a class="pill dark small-pill" href="#studio" data-open="anim">Open studio</a>
+      </header>
+      <main>
+        <h1>Clocks and 3D objects, made of code</h1>
+        <p class="sub">Light up characters to tell the time, or drop in a model, logo or word and watch it turn. Export it as a Short.</p>
+        <p class="cta">
+          <a class="pill dark" href="#studio" data-open="anim">Animate an object</a>
+          <a class="pill light" href="#studio" data-open="clock">Make a clock</a>
+        </p>
+
+        <section id="studio" class="window" aria-label="Studio">
+          <div class="bar">
+            <div class="tabs" role="tablist" aria-label="Generator">
+              <button type="button" role="tab" id="tab-anim" data-tab="anim" aria-controls="work">3D object</button>
+              <button type="button" role="tab" id="tab-clock" data-tab="clock" aria-controls="work">Clock</button>
+            </div>
+            <div class="barend">
+              <button type="button" id="copy" class="ghost">Copy link</button>
+              <button type="button" id="bare" class="ghost">Hide controls</button>
+              <button type="button" id="expand" class="ghost">Full screen</button>
+            </div>
+          </div>
+          <div class="work" id="work" role="tabpanel" aria-label="Generator">
+            <div class="center">
+              <div class="viewbar">
+                <div class="views" role="group" aria-label="View">
+                  <button type="button" data-view="art" aria-pressed="true">Preview</button>
+                  <button type="button" data-view="code" aria-pressed="false">Code</button>
+                </div>
+                <div class="codetools" hidden>
+                  <label class="vh" for="lang">Language</label>
+                  <select id="lang"></select>
+                  <button type="button" id="copycode" class="ghost">Copy</button>
+                  <button type="button" id="getcode" class="solid">Download</button>
+                </div>
+              </div>
+              <div class="stage">
+                <canvas id="stage" tabindex="0" role="img"></canvas>
+                <div id="codeview" hidden></div>
+                <p id="busy" class="busy" hidden>Loading object</p>
+                <div id="progress" class="progress" hidden>
+                  <span id="plabel" role="status"></span>
+                  <progress id="bar" max="1" value="0" aria-label="Export progress"></progress>
+                  <button type="button" id="cancel" class="ghost">Cancel</button>
+                </div>
+                <p id="toast" class="toast" role="status" hidden></p>
+              </div>
+              <div class="transport">
+                <button type="button" id="play" class="solid">Play</button>
+                <button type="button" id="reset" class="ghost">Reset</button>
+                <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Position in the loop" />
+                <span id="time"></span>
+              </div>
+            </div>
+            <div class="panel left"><div id="panel-clock-l"></div><div id="panel-anim-l"></div></div>
+            <div class="panel right"><div id="panel-clock-r"></div><div id="panel-anim-r"></div></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <section class="facts">
+      <h2>Put in a donut, a logo, a photo, a GIF or your own 3D model. Take out an MP4, an embed, or a clock that prints its own source.</h2>
+      <p>Everything runs in your browser. Your files are never uploaded, and there is no account.</p>
+    </section>
+    <footer>
+      <p>Inspired by the <a href="https://aem1k.com/qlock/" rel="noopener">Quine Clock</a> by Martin Kleppe and <a href="https://www.a1k0n.net/2011/07/20/donut-math.html" rel="noopener">donut.c</a> by Andy Sloane.</p>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

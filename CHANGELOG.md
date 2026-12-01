@@ -1,0 +1,22 @@
+# Changelog
+
+Notable changes to Charlight. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- MIT license, third-party notices and contributor documents
+
+## 0.1.0 - 2026-12-02
+
+### Added
+
+- Clock, countdown and stopwatch drawn by lighting up characters of code
+- Quine mode, which draws the clock from its own source and saves as one HTML file
+- 3D shapes, words, models, pictures, GIFs and videos drawn as moving characters
+- Direct reading of Blender files, plus GLB, FBX, OBJ, STL, USDZ and other formats, zips and multi-part uploads
+- Six looping motions and five entrance effects
+- Runnable Python, JavaScript and C files for any object
+- MP4, WebM and PNG export, share links and embeds
+- 14 frame sizes up to 4K, and custom sizes
