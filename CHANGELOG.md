@@ -9,6 +9,15 @@ Notable changes to Charlight. The format follows [Keep a Changelog](https://keep
 - MIT license, third-party notices and contributor documents
 - Quine mode for the countdown and stopwatch; a saved one starts when the file opens
 
+### Fixed
+
+- Quine digits lost a corner where they reached past the end of the program or the edge of its grid; the program is now padded to fill the grid exactly
+- A quine could come out one character longer than its grid
+
+### Changed
+
+- In quine mode the Size setting is hidden when it cannot change anything, and the colon no longer blinks in the preview
+
 ## 0.1.0 - 2026-12-02
 
 ### Added

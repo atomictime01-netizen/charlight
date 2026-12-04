@@ -1,8 +1,8 @@
 import { getFont } from './engine/glyphs';
 import { hexToRgb, makeGrid, setCell, type Grid } from './engine/grid';
-import { computeMask, fillText, minGrid, type MaskLayout } from './engine/mask';
+import { computeMask, fillText, minGrid, placeGlyphs, type MaskLayout } from './engine/mask';
 import { charAspect } from './engine/painter';
-import { buildQuine, type Quine } from './engine/quine';
+import { buildQuine, widestText, type Quine } from './engine/quine';
 import { formatClock, formatDuration } from './engine/time';
 import { sample, type SampleName } from './samples';
 import { fitCols, sizeOf, type ClockState } from './state';
@@ -31,6 +31,12 @@ function cachedQuine(c: ClockState): Quine {
   const key = JSON.stringify(c) + charAspect(c.font);
   if (key !== quineKey) { quineKey = key; quineHit = quineFor(c); }
   return quineHit;
+}
+
+/** False when the size setting cannot change anything: a quine's grid is usually so coarse that digits are already as small as they go. */
+export function sizeMatters(c: ClockState): boolean {
+  if (c.source !== 'quine') return true;
+  return placeGlyphs(widestText({ mode: c.mode, fmt: c }), { ...cachedQuine(c).layout, size: 1 }, getFont(c.glyph, c.custom)).pw > 1;
 }
 
 /** Builds one clock frame. hide: 'colon' for the blinking separator, 'all' for the finished-timer flash. */

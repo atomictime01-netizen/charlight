@@ -1,4 +1,4 @@
-import { clockFrame, clockText, countdownTotal, hiddenPart, quineFor } from '../clock';
+import { clockFrame, clockText, countdownTotal, hiddenPart, quineFor, sizeMatters } from '../clock';
 import { download, exportVideo } from '../export';
 import { packDigit, unpackDigit } from '../engine/glyphs';
 import { charAspect, Painter } from '../engine/painter';
@@ -135,7 +135,7 @@ export class Studio {
       section('Digits',
         choice('Glyphs', this.bindC('glyph'), [['3x5', '3×5'], ['5x7', '5×7'], ['custom', 'Draw']]),
         this.glyphEditor(),
-        slider('Size', this.bindC('size'), 0.1, 1, 0.01, pct), slider('Gap', this.bindC('gap'), 0, 4, 0.5),
+        slider('Size', this.bindC('size', () => sizeMatters(c)), 0.1, 1, 0.01, pct), slider('Gap', this.bindC('gap'), 0, 4, 0.5),
         toggle('Stack on lines', this.bindC('stacked')),
         slider('Left / right', this.bindC('offsetX'), -1, 1, 0.02, pct), slider('Up / down', this.bindC('offsetY'), -1, 1, 0.02, pct)),
       section('Type', select('Font', this.bindC('font'), fonts), toggle('Bold', this.bindC('bold'))),

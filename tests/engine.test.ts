@@ -115,6 +115,33 @@ describe('quine', () => {
     });
   }
 
+  it('fills its grid exactly and never cuts a digit, whatever the layout', () => {
+    const run = (source: string) => {
+      const pre = { style: {} as Record<string, string>, innerHTML: '' };
+      class Fixed extends Date { constructor() { super(2026, 0, 1, 23, 58, 8); } }
+      new Function('document', 'setInterval', 'Date', source)({ body: { style: {} }, querySelector: () => pre }, () => 0, Fixed);
+      return pre.innerHTML;
+    };
+    let built = 0;
+    for (const mode of ['clock', 'countdown', 'stopwatch'] as const) for (const font of [FONT_3x5, FONT_5x7]) for (const stacked of [false, true])
+      for (const fmt of mode === 'clock' ? fmts : [fmts[0]]) for (const aspect of [16 / 9, 9 / 16, 1, 4, 0.25, 17, 1 / 17])
+        for (const size of [1, 0.5, 0.1]) for (const gap of [0, 0.5, 1, 4]) for (const off of [0, -1, 1]) for (const cellAspect of [0.6, 0.5]) {
+          const tag = JSON.stringify({ mode, h: font.h, stacked, fmt, aspect, size, gap, off, cellAspect });
+          const q = buildQuine({ aspect, font, fmt, mode, total: 90_000, layout: { cellAspect, size, gap, offsetX: off, offsetY: off, stacked }, colors: { bg: '#000000', dim: '#333333', lit: '#ffffff' } });
+          built++;
+          expect(q.source.length, tag).toBe(q.layout.cols * q.layout.rows);
+          expect(/\s/.test(q.source.slice(q.source.lastIndexOf('setInterval'))), tag).toBe(false);
+          const html = run(q.source);
+          expect(html.replace(/<[^>]+>/g, '').replace(/\n/g, '').replace(/&lt;/g, '<').replace(/&amp;/g, '&'), tag).toBe(q.source);
+          const text = mode === 'clock' ? formatClock(new Date(2026, 0, 1, 23, 58, 8), fmt) : formatDuration(mode === 'countdown' ? 90_000 : 0, mode === 'countdown');
+          const p = placeGlyphs(text, q.layout, font);
+          const whole = p.items.reduce((n, i) => n + font.glyphs[i.ch].rows.join('').split('#').length - 1, 0) * p.pw * p.ph;
+          expect(computeMask(text, q.layout, font).reduce((n, v) => n + v, 0), tag).toBe(whole);
+          expect(html.split('<b ').length - 1, tag).toBe(whole);
+        }
+    expect(built).toBeGreaterThan(5000);
+  });
+
   // The timers count from the moment the program starts, so the test moves its clock by hand.
   const total = 65_000;
   for (const mode of ['countdown', 'stopwatch'] as const) for (const stacked of [false, true]) for (const font of [FONT_3x5, FONT_5x7]) {
