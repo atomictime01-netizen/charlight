@@ -33,7 +33,7 @@ Light up characters to tell the time, or drop in a 3D model, logo or word and wa
 
 **Clock**
 - Clock, countdown and stopwatch, drawn by lighting up characters of any text
-- A true quine mode: the clock is drawn from its own source code, and saves as one HTML file
+- A true quine mode: the clock, countdown or stopwatch is drawn from its own source code, and saves as one HTML file
 - Built-in digits, or draw your own pixel by pixel
 
 **3D objects**

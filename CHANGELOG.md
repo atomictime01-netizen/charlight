@@ -7,6 +7,7 @@ Notable changes to Charlight. The format follows [Keep a Changelog](https://keep
 ### Added
 
 - MIT license, third-party notices and contributor documents
+- Quine mode for the countdown and stopwatch; a saved one starts when the file opens
 
 ## 0.1.0 - 2026-12-02
 

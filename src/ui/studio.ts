@@ -106,7 +106,7 @@ export class Studio {
   // ---------- panels ----------
   private build() {
     const c = this.s.clock, a = this.s.anim;
-    const isClock = () => c.mode === 'clock', quine = () => isClock() && c.source === 'quine';
+    const isClock = () => c.mode === 'clock', quine = () => c.source === 'quine';
     const add = (id: string, ...cs: Control[]) => { this.q(id).append(...cs.map((x) => x.el)); this.panels.push(...cs); };
     const fonts = () => MONO_FONTS.map((f) => [f, f] as const);
 
@@ -120,11 +120,11 @@ export class Studio {
         toggle('Seconds', this.bindC('seconds', isClock)),
         toggle('Blinking colon', this.bindC('blink', () => !quine() && !c.stacked))),
       section('Code behind it',
-        select('Text', this.bindC('source'), () => [['site', "This site's clock code"], ['donut', 'donut.c'], ['css', 'A stylesheet'], ['custom', 'Your own text'], ...(isClock() ? [['quine', 'Quine: its own source'] as const] : [])], true),
+        select('Text', this.bindC('source'), () => [['site', "This site's clock code"], ['donut', 'donut.c'], ['css', 'A stylesheet'], ['custom', 'Your own text'], ['quine', 'Quine: its own source']], true),
         this.siteCode(),
         text('Your text', this.bindC('text', () => c.source === 'custom'), { rows: 7, max: 20000, hint: 'Any code or words. It repeats to fill the frame.' }),
         toggle('Close up spaces', this.bindC('dense', () => !quine())),
-        custom(h('p', { class: 'hint' }, 'The program on screen is the program drawing it. Change anything and it rewrites itself. Save it as a file from Export.'), () => {}, quine)),
+        custom(h('p', { class: 'hint' }, 'The program on screen is the program drawing it. Change anything and it rewrites itself. Save it as a file from Export; a saved countdown or stopwatch starts when the file opens.'), () => {}, quine)),
       section('Frame', ...this.frameControls(c, () => { const [w, hh] = sizeOf(c); c.stacked = hh > w * 1.2; }),
         number('Characters across', this.bindC('cols', () => !quine()), 20, MAX_COLS), this.colsHint(c, () => !quine())));
 
@@ -291,7 +291,7 @@ export class Studio {
       choice('Video', fmt, [['mp4', 'MP4'], ['webm', 'WebM']]), choice('Frames per second', fps, [['30', '30'], ['60', '60']]),
       ...(kind === 'clock' ? [slider('Clip length', this.bindC('clip'), 2, 30, 1, (v) => `${v} s`)] : []),
       custom(row),
-      ...(kind === 'clock' ? [custom(quineBtn, () => {}, () => this.s.clock.mode === 'clock' && this.s.clock.source === 'quine')] : []));
+      ...(kind === 'clock' ? [custom(quineBtn, () => {}, () => this.s.clock.source === 'quine')] : []));
   }
 
   // ---------- wiring ----------

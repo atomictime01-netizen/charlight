@@ -19,7 +19,7 @@ export function clockText(c: ClockState, now: Date, elapsed: number): string {
 export function quineFor(c: ClockState): Quine {
   const [W, H] = sizeOf(c);
   return buildQuine({
-    aspect: W / H, font: getFont(c.glyph, c.custom), fmt: c,
+    aspect: W / H, font: getFont(c.glyph, c.custom), fmt: c, mode: c.mode, total: countdownTotal(c),
     layout: { cellAspect: charAspect(c.font), size: c.size, gap: c.gap, offsetX: c.offsetX, offsetY: c.offsetY, stacked: c.stacked },
     colors: { bg: c.bg, dim: c.dim, lit: c.lit },
   });
@@ -40,7 +40,7 @@ export function clockFrame(c: ClockState, text: string, hide: '' | 'colon' | 'al
   const asp = charAspect(c.font);
   let layout: MaskLayout;
   let chars: string[];
-  if (c.source === 'quine' && c.mode === 'clock') {
+  if (c.source === 'quine') {
     const q = cachedQuine(c);
     layout = q.layout;
     chars = [...q.source];
@@ -51,12 +51,12 @@ export function clockFrame(c: ClockState, text: string, hide: '' | 'colon' | 'al
     while (rowsFor(cols) < min.rows) cols++;
     const rows = rowsFor(cols);
     layout = { cols, rows, cellAspect: asp, size: c.size, gap: c.gap, offsetX: c.offsetX, offsetY: c.offsetY, stacked: c.stacked };
-    chars = fillText(sample(c.source === 'quine' ? 'site' : (c.source as SampleName), c.text), cols * rows, c.dense);
+    chars = fillText(sample(c.source as SampleName, c.text), cols * rows, c.dense);
   }
   const mask = hide === 'all' ? new Uint8Array(layout.cols * layout.rows)
     : computeMask(hide === 'colon' && !c.stacked ? text.replace(/:/g, ' ') : text, layout, font);
   const g = makeGrid(layout.cols, layout.rows);
-  const a = hexToRgb(c.lit), b = c.source === 'quine' && c.mode === 'clock' ? a : hexToRgb(c.lit2), d = hexToRgb(c.dim);
+  const a = hexToRgb(c.lit), b = c.source === 'quine' ? a : hexToRgb(c.lit2), d = hexToRgb(c.dim);
   let top = layout.rows, bottom = 0;
   for (let i = 0; i < mask.length; i++) if (mask[i]) { const r = (i / layout.cols) | 0; if (r < top) top = r; if (r > bottom) bottom = r; }
   const span = Math.max(1, bottom - top);
@@ -79,5 +79,5 @@ export function hiddenPart(c: ClockState, ms: number, elapsed: number): '' | 'co
     const over = elapsed - countdownTotal(c);
     if (over >= 0 && over < 6000 && elapsed > 0 && Math.floor(over / 400) % 2 === 1) return 'all';
   }
-  return c.blink && Math.floor(ms / 500) % 2 === 1 ? 'colon' : '';
+  return c.blink && c.source !== 'quine' && Math.floor(ms / 500) % 2 === 1 ? 'colon' : ''; // the quine draws itself and has no blink
 }
