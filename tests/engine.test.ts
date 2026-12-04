@@ -114,6 +114,74 @@ describe('quine', () => {
       expect(lit.length).toBeGreaterThan(20);
     });
   }
+
+  it('fills its grid exactly and never cuts a digit, whatever the layout', () => {
+    const run = (source: string) => {
+      const pre = { style: {} as Record<string, string>, innerHTML: '' };
+      class Fixed extends Date { constructor() { super(2026, 0, 1, 23, 58, 8); } }
+      new Function('document', 'setInterval', 'Date', source)({ body: { style: {} }, querySelector: () => pre }, () => 0, Fixed);
+      return pre.innerHTML;
+    };
+    let built = 0;
+    for (const mode of ['clock', 'countdown', 'stopwatch'] as const) for (const font of [FONT_3x5, FONT_5x7]) for (const stacked of [false, true])
+      for (const fmt of mode === 'clock' ? fmts : [fmts[0]]) for (const aspect of [16 / 9, 9 / 16, 1, 4, 0.25, 17, 1 / 17])
+        for (const size of [1, 0.5, 0.1]) for (const gap of [0, 0.5, 1, 4]) for (const off of [0, -1, 1]) for (const cellAspect of [0.6, 0.5]) {
+          const tag = JSON.stringify({ mode, h: font.h, stacked, fmt, aspect, size, gap, off, cellAspect });
+          const q = buildQuine({ aspect, font, fmt, mode, total: 90_000, layout: { cellAspect, size, gap, offsetX: off, offsetY: off, stacked }, colors: { bg: '#000000', dim: '#333333', lit: '#ffffff' } });
+          built++;
+          expect(q.source.length, tag).toBe(q.layout.cols * q.layout.rows);
+          expect(/\s/.test(q.source.slice(q.source.lastIndexOf('setInterval'))), tag).toBe(false);
+          const html = run(q.source);
+          expect(html.replace(/<[^>]+>/g, '').replace(/\n/g, '').replace(/&lt;/g, '<').replace(/&amp;/g, '&'), tag).toBe(q.source);
+          const text = mode === 'clock' ? formatClock(new Date(2026, 0, 1, 23, 58, 8), fmt) : formatDuration(mode === 'countdown' ? 90_000 : 0, mode === 'countdown');
+          const p = placeGlyphs(text, q.layout, font);
+          const whole = p.items.reduce((n, i) => n + font.glyphs[i.ch].rows.join('').split('#').length - 1, 0) * p.pw * p.ph;
+          expect(computeMask(text, q.layout, font).reduce((n, v) => n + v, 0), tag).toBe(whole);
+          expect(html.split('<b ').length - 1, tag).toBe(whole);
+        }
+    expect(built).toBeGreaterThan(5000);
+  });
+
+  // The timers count from the moment the program starts, so the test moves its clock by hand.
+  const total = 65_000;
+  for (const mode of ['countdown', 'stopwatch'] as const) for (const stacked of [false, true]) for (const font of [FONT_3x5, FONT_5x7]) {
+    it(`${mode} shows its own source and the time since it started (stacked=${stacked} h=${font.h})`, () => {
+      const q = buildQuine({ aspect: 16 / 9, font, fmt: fmts[0], mode, total, layout: { cellAspect: 0.6, size: 1, gap: 1, offsetX: 0, offsetY: 0, stacked }, colors: { bg: '#000000', dim: '#333333', lit: '#ffffff' } });
+      const pre = { style: {} as Record<string, string>, innerHTML: '' };
+      const doc = { body: { style: {} }, querySelector: () => pre };
+      let now = 1_700_000_000_000, tick = () => {};
+      class Fixed extends Date { constructor() { super(now); } }
+      new Function('document', 'setInterval', 'Date', q.source)(doc, (f: () => void) => { tick = f; return 0; }, Fixed);
+      const start = now;
+      const litAt = (elapsed: number) => {
+        now = start + elapsed; tick();
+        expect(pre.innerHTML.replace(/<[^>]+>/g, '').replace(/\n/g, '').replace(/&lt;/g, '<').replace(/&amp;/g, '&')).toBe(q.source);
+        const lit: number[] = [];
+        let i = 0, on = false;
+        for (const t of pre.innerHTML.match(/<b [^>]+>|<\/b>|&lt;|&amp;|[\s\S]/g)!) {
+          if (t.startsWith('<b')) on = true; else if (t === '</b>') on = false;
+          else if (t !== '\n') { if (on) lit.push(i); i++; }
+        }
+        return lit;
+      };
+      const want = (text: string) => [...computeMask(text, q.layout, font)].flatMap((v, k) => (v && k < q.source.length ? [k] : []));
+      for (const el of [0, 1, 999, 1000, 1001, 59_999, 60_000, 64_001, 64_999, 3_599_999, 3_600_000, 86_400_000, 400_000_000]) {
+        if (mode === 'countdown' && el >= total) continue;
+        const text = formatDuration(mode === 'countdown' ? total - el : el, mode === 'countdown');
+        expect(litAt(el), `${el} ms`).toEqual(want(text));
+        expect(litAt(el).length).toBeGreaterThan(20);
+      }
+      if (mode === 'countdown') { // finished: 00:00:00 flashes for six seconds, then stays
+        expect(litAt(total)).toEqual(want('00:00:00'));
+        expect(litAt(total + 399)).toEqual(want('00:00:00'));
+        expect(litAt(total + 400)).toEqual([]);
+        expect(litAt(total + 799)).toEqual([]);
+        expect(litAt(total + 800)).toEqual(want('00:00:00'));
+        expect(litAt(total + 5599)).toEqual([]);
+        expect(litAt(total + 6000)).toEqual(want('00:00:00'));
+      }
+    });
+  }
 });
 
 describe('motion', () => {

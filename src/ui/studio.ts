@@ -1,4 +1,4 @@
-import { clockFrame, clockText, countdownTotal, hiddenPart, quineFor } from '../clock';
+import { clockFrame, clockText, countdownTotal, hiddenPart, quineFor, sizeMatters } from '../clock';
 import { download, exportVideo } from '../export';
 import { packDigit, unpackDigit } from '../engine/glyphs';
 import { charAspect, Painter } from '../engine/painter';
@@ -106,7 +106,7 @@ export class Studio {
   // ---------- panels ----------
   private build() {
     const c = this.s.clock, a = this.s.anim;
-    const isClock = () => c.mode === 'clock', quine = () => isClock() && c.source === 'quine';
+    const isClock = () => c.mode === 'clock', quine = () => c.source === 'quine';
     const add = (id: string, ...cs: Control[]) => { this.q(id).append(...cs.map((x) => x.el)); this.panels.push(...cs); };
     const fonts = () => MONO_FONTS.map((f) => [f, f] as const);
 
@@ -120,11 +120,11 @@ export class Studio {
         toggle('Seconds', this.bindC('seconds', isClock)),
         toggle('Blinking colon', this.bindC('blink', () => !quine() && !c.stacked))),
       section('Code behind it',
-        select('Text', this.bindC('source'), () => [['site', "This site's clock code"], ['donut', 'donut.c'], ['css', 'A stylesheet'], ['custom', 'Your own text'], ...(isClock() ? [['quine', 'Quine: its own source'] as const] : [])], true),
+        select('Text', this.bindC('source'), () => [['site', "This site's clock code"], ['donut', 'donut.c'], ['css', 'A stylesheet'], ['custom', 'Your own text'], ['quine', 'Quine: its own source']], true),
         this.siteCode(),
         text('Your text', this.bindC('text', () => c.source === 'custom'), { rows: 7, max: 20000, hint: 'Any code or words. It repeats to fill the frame.' }),
         toggle('Close up spaces', this.bindC('dense', () => !quine())),
-        custom(h('p', { class: 'hint' }, 'The program on screen is the program drawing it. Change anything and it rewrites itself. Save it as a file from Export.'), () => {}, quine)),
+        custom(h('p', { class: 'hint' }, 'The program on screen is the program drawing it. Change anything and it rewrites itself. Save it as a file from Export; a saved countdown or stopwatch starts when the file opens.'), () => {}, quine)),
       section('Frame', ...this.frameControls(c, () => { const [w, hh] = sizeOf(c); c.stacked = hh > w * 1.2; }),
         number('Characters across', this.bindC('cols', () => !quine()), 20, MAX_COLS), this.colsHint(c, () => !quine())));
 
@@ -135,7 +135,7 @@ export class Studio {
       section('Digits',
         choice('Glyphs', this.bindC('glyph'), [['3x5', '3×5'], ['5x7', '5×7'], ['custom', 'Draw']]),
         this.glyphEditor(),
-        slider('Size', this.bindC('size'), 0.1, 1, 0.01, pct), slider('Gap', this.bindC('gap'), 0, 4, 0.5),
+        slider('Size', this.bindC('size', () => sizeMatters(c)), 0.1, 1, 0.01, pct), slider('Gap', this.bindC('gap'), 0, 4, 0.5),
         toggle('Stack on lines', this.bindC('stacked')),
         slider('Left / right', this.bindC('offsetX'), -1, 1, 0.02, pct), slider('Up / down', this.bindC('offsetY'), -1, 1, 0.02, pct)),
       section('Type', select('Font', this.bindC('font'), fonts), toggle('Bold', this.bindC('bold'))),
@@ -291,7 +291,7 @@ export class Studio {
       choice('Video', fmt, [['mp4', 'MP4'], ['webm', 'WebM']]), choice('Frames per second', fps, [['30', '30'], ['60', '60']]),
       ...(kind === 'clock' ? [slider('Clip length', this.bindC('clip'), 2, 30, 1, (v) => `${v} s`)] : []),
       custom(row),
-      ...(kind === 'clock' ? [custom(quineBtn, () => {}, () => this.s.clock.mode === 'clock' && this.s.clock.source === 'quine')] : []));
+      ...(kind === 'clock' ? [custom(quineBtn, () => {}, () => this.s.clock.source === 'quine')] : []));
   }
 
   // ---------- wiring ----------
