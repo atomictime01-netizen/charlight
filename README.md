@@ -46,6 +46,7 @@ Light up characters to tell the time, drop in a 3D model, logo or word and watch
 - Any MP4, WebM or MOV becomes an animation made of characters, with its sound kept in the export
 - Up to 30 seconds at a time: a longer video opens in a trimmer where you choose the part
 - Contrast, smooth shading, outlines, the video's own colours, and any frame size
+- Download the clip as a single Python or Node.js file that plays it in a terminal, in colour
 
 **Output**
 - MP4 or WebM, rendered frame by frame in current browsers, so clips do not stutter

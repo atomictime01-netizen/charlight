@@ -5,6 +5,11 @@ export const MAX_CLIP = 30, MIN_CLIP = 1;
 
 export type RGB = [number, number, number];
 
+/** A terminal's cells are about twice as tall as they are wide. */
+export const TERMINAL_CELL = 0.5;
+/** Widths, in characters, offered for the file that plays in a terminal. */
+export const TERMINAL_WIDTHS = [60, 80, 100, 120, 160, 200] as const;
+
 export interface VideoMeta {
   /** seconds */
   duration: number;

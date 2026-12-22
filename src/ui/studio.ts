@@ -12,7 +12,7 @@ import { codeBox } from './codebox';
 import type { AsciiRenderer } from '../three/ascii';
 import type { Subject } from '../three/objects';
 import type { VideoFramer } from '../video/frame';
-import { MAX_CLIP, MIN_CLIP, type Levels, type VideoClip } from '../video/types';
+import { MAX_CLIP, MIN_CLIP, TERMINAL_CELL, TERMINAL_WIDTHS, type Levels, type VideoClip } from '../video/types';
 import { choice, color, custom, h, number, section, select, slider, text, toggle, type Bind, type Control } from './controls';
 
 const ACCEPT = '.blend,.glb,.gltf,.bin,.fbx,.obj,.mtl,.stl,.ply,.usdz,.usdc,.usda,.usd,.dae,.3mf,.3ds,.wrl,.lwo,.amf,.vox,.drc,.kmz,.zip,.svg,.png,.jpg,.jpeg,.webp,.tga,.bmp,.gif,.mp4,.webm,.mov';
@@ -73,6 +73,8 @@ export class Studio {
   /** a long video is waiting for its part to be chosen */
   private needTrim = false;
   private measuring: Promise<void> | null = null;
+  /** characters across in the file that plays in a terminal */
+  private termWidth = 100;
   private trimming: AbortController | null = null;
   private previewSound = false;
   private q = <T extends HTMLElement>(s: string) => this.root.querySelector(s) as T;
@@ -244,7 +246,20 @@ export class Studio {
         text('Your text', this.bindV('code', () => !shaded() && v.codeSource === 'custom'), { rows: 6, max: 20000 }),
         number('Characters across', this.bindV('cols'), 20, MAX_COLS),
         custom(vcols, () => { vcols.textContent = `This frame uses ${vused()}, the most it can handle.`; }, () => vused() < v.cols)),
-      this.exportBox('video'));
+      this.exportBox('video'), this.terminalBox());
+  }
+
+  /** The clip as one file of code that plays it in a terminal. */
+  private terminalBox(): Control {
+    const btn = (label: string, lang: 'python' | 'javascript') => { const b = h('button', { type: 'button', class: 'ghost' }, label); b.addEventListener('click', () => void this.saveTerminal(lang)); return b; };
+    const size = h('p', { class: 'hint' });
+    return section('Run it in a terminal',
+      select('Characters across', { get: () => String(this.termWidth), set: (v) => { this.termWidth = +v; this.change(); } }, () => TERMINAL_WIDTHS.map((w) => [String(w), String(w)] as [string, string])),
+      custom(size, () => {
+        const [W, H] = this.frameSize();
+        size.textContent = `${this.termWidth} by ${Math.max(1, Math.round((H / W) * this.termWidth * TERMINAL_CELL))} characters. One file with the clip inside it, played by Python or Node.js alone. No sound.`;
+      }),
+      custom(h('div', { class: 'exports' }, btn('Python file', 'python'), btn('Node.js file', 'javascript'))));
   }
 
   /** Choosing a video, and which part of it is being converted. */
@@ -765,6 +780,46 @@ export class Studio {
     } catch (e) {
       if ((e as Error).name === 'AbortError') this.say('Export cancelled');
       else { console.error(e); this.say(`Export failed: ${(e as Error).message}`, true); }
+    } finally {
+      this.exporting = null;
+      box.hidden = true;
+      this.version++;
+      this.syncTransport();
+    }
+  }
+  /** Saves the clip as a program that plays it in a terminal. */
+  private async saveTerminal(lang: 'python' | 'javascript') {
+    if (this.exporting || this.trimming) return;
+    const clip = this.clip;
+    if (!clip) { this.say('Choose a video first.'); return; }
+    if (this.opens) { this.say('Wait for the video to open.'); return; }
+    const stop = this.exporting = new AbortController();
+    const box = this.q('#progress'), bar = this.q<HTMLProgressElement>('#bar'), label = this.q('#plabel');
+    box.hidden = false; bar.value = 0; label.textContent = 'Reading 0%';
+    this.syncTransport();
+    try {
+      const kit = await this.videoKit(), framer = new kit.VideoFramer();
+      const v = structuredClone(this.s.video), trim = { ...this.trim }, text = this.videoCode(), [W, H] = this.frameSize();
+      await this.measuring;
+      const levels = this.levels, cols = this.termWidth, rows = Math.max(1, Math.round((H / W) * cols * TERMINAL_CELL));
+      // a terminal redraws whole screens of text, and more than 30 a second only makes the file bigger
+      const fps = Math.min(30, Math.max(1, Math.round(clip.meta.fps))), total = Math.round(trim.length * fps);
+      const pack = new kit.TerminalPacker(cols, rows, fps, v.color !== 'one', hexToRgb(v.ink), hexToRgb(v.bg));
+      let done = 0;
+      for await (const fr of clip.frames(trim.start, trim.length, fps, stop.signal)) {
+        try { const g = framer.grid(fr.image, v, W, H, levels, text, [cols, rows]); if (g) pack.add(g); } finally { fr.close(); }
+        bar.value = ++done / total; label.textContent = `Reading ${Math.round((done / total) * 100)}%`;
+        if (done % 8 === 0) await new Promise((r) => setTimeout(r)); // keep the page responsive
+      }
+      if (done < total) throw new Error('The video stopped before the clip was finished.');
+      const prog = kit.terminalProgram(lang, await pack.finish(), clip.meta.name);
+      const blob = new Blob([prog.text], { type: 'text/plain' });
+      download(blob, prog.name);
+      this.lastExport = blob;
+      this.say(`Saved ${prog.name}, ${(blob.size / 1e6).toFixed(1)} MB. To play it, type: ${prog.run}`);
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') this.say('Export cancelled');
+      else { console.error(e); this.say(`That did not work: ${(e as Error).message}`, true); }
     } finally {
       this.exporting = null;
       box.hidden = true;

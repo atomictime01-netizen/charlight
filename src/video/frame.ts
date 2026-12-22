@@ -34,10 +34,11 @@ export class VideoFramer {
   /** After a jump in time, so the frame before does not hold characters back. */
   reset() { this.conv.reset(); }
 
-  grid(image: CanvasImageSource, v: VideoState, W: number, H: number, levels: Levels, code: string): Grid | null {
+  /** size sets the number of characters across and down, for a terminal, whose cells are a different shape. */
+  grid(image: CanvasImageSource, v: VideoState, W: number, H: number, levels: Levels, code: string, size?: [number, number]): Grid | null {
     const [iw, ih] = pictureSize(image);
     if (!(iw > 0 && ih > 0)) return null;
-    const [cols, rows] = gridSize(v, W, H);
+    const [cols, rows] = size ?? gridSize(v, W, H);
     const frame = W / H, pic = iw / ih, same = Math.abs(frame / pic - 1) < 0.01;
     let sx = 0, sy = 0, sw = iw, sh = ih, dx = 0, dy = 0, dw = cols, dh = rows;
     if (!same && v.crop === 'fill' && v.aspect !== 'match') {
