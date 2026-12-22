@@ -6,14 +6,16 @@ import { sample } from './samples';
 import { MONO_FONTS, decode, sizeOf } from './state';
 
 const s = decode(location.hash);
+if (s.tab === 'video') s.tab = 'anim'; // a video never travels in a link, so there is nothing of it to show here
 const cv = document.querySelector('canvas')!;
 const painter = new Painter();
 const timer = new Stopwatch();
 timer.start(); // embedded timers begin when the page opens
-document.body.style.background = s[s.tab].bg;
+const look = s.tab === 'clock' ? s.clock : s.anim;
+document.body.style.background = look.bg;
 let dirty = 0;
 const fit = () => {
-  const [W, H] = sizeOf(s[s.tab]), k = Math.min(innerWidth / W, innerHeight / H);
+  const [W, H] = sizeOf(look), k = Math.min(innerWidth / W, innerHeight / H);
   cv.style.width = `${W * k}px`; cv.style.height = `${H * k}px`;
   const q = Math.min(1, k * Math.min(2, devicePixelRatio));
   cv.width = Math.max(1, Math.round(W * q)); cv.height = Math.max(1, Math.round(H * q));

@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Charlight: clocks and 3D objects made of code</title>
-    <meta name="description" content="Make a clock from lit-up code, or turn a model, logo or word into a moving object made of characters. Export it as video. Runs in your browser." />
+    <title>Charlight: clocks, 3D objects and videos made of code</title>
+    <meta name="description" content="Make a clock from lit-up code, or turn a video, model, logo or word into moving characters. Export it as video. Runs in your browser." />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5'%3E%3Crect width='5' height='5' rx='1' fill='%23111'/%3E%3Cpath d='M1 1h3v1H2v1h2v1H1z' fill='%23fff'/%3E%3C/svg%3E" />
   </head>
@@ -20,6 +20,7 @@
         <nav aria-label="Main">
           <a href="#studio" data-open="clock">Clock</a>
           <a href="#studio" data-open="anim">3D objects</a>
+          <a href="#studio" data-open="video">Video</a>
         </nav>
         <a class="pill dark small-pill" href="#studio" data-open="anim">Open studio</a>
       </header>
@@ -36,6 +37,7 @@
             <div class="tabs" role="tablist" aria-label="Generator">
               <button type="button" role="tab" id="tab-anim" data-tab="anim" aria-controls="work">3D object</button>
               <button type="button" role="tab" id="tab-clock" data-tab="clock" aria-controls="work">Clock</button>
+              <button type="button" role="tab" id="tab-video" data-tab="video" aria-controls="work">Video</button>
             </div>
             <div class="barend">
               <button type="button" id="copy" class="ghost">Copy link</button>
@@ -60,6 +62,12 @@
               <div class="stage">
                 <canvas id="stage" tabindex="0" role="img"></canvas>
                 <div id="codeview" hidden></div>
+                <div id="vdrop" class="vdrop" hidden>
+                  <p class="vdrop-title">Turn a video into characters</p>
+                  <label for="vfile" class="solid vdrop-btn">Choose a video</label>
+                  <p class="hint">Or drop one here. MP4, WebM or MOV. It stays on your device.</p>
+                  <p class="hint">Longer than 30 seconds? You pick the part to convert.</p>
+                </div>
                 <p id="busy" class="busy" hidden>Loading object</p>
                 <div id="progress" class="progress" hidden>
                   <span id="plabel" role="status"></span>
@@ -75,15 +83,15 @@
                 <span id="time"></span>
               </div>
             </div>
-            <div class="panel left"><div id="panel-clock-l"></div><div id="panel-anim-l"></div></div>
-            <div class="panel right"><div id="panel-clock-r"></div><div id="panel-anim-r"></div></div>
+            <div class="panel left"><div id="panel-clock-l"></div><div id="panel-anim-l"></div><div id="panel-video-l"></div></div>
+            <div class="panel right"><div id="panel-clock-r"></div><div id="panel-anim-r"></div><div id="panel-video-r"></div></div>
           </div>
         </section>
       </main>
     </div>
 
     <section class="facts">
-      <h2>Put in a donut, a logo, a photo, a GIF or your own 3D model. Take out an MP4, an embed, or a clock that prints its own source.</h2>
+      <h2>Put in a donut, a logo, a photo, a video or your own 3D model. Take out an MP4, an embed, or a clock that prints its own source.</h2>
       <p>Everything runs in your browser. Your files are never uploaded, and there is no account.</p>
     </section>
     <footer>

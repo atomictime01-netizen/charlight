@@ -1,8 +1,8 @@
 # Charlight
 
-**Clocks and 3D objects made of code.**
+**Clocks, 3D objects and videos made of code.**
 
-Light up characters to tell the time, or drop in a 3D model, logo or word and watch it turn. Export it as a video, or download a program that draws it in your terminal. It all runs in your browser.
+Light up characters to tell the time, drop in a 3D model, logo or word and watch it turn, or turn a video into moving characters. Export it as a video, or download a program that draws it in your terminal. It all runs in your browser.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-111111)](LICENSE)
 [![Live site](https://img.shields.io/badge/try%20it-charlight.vercel.app-111111)](https://charlight.vercel.app)
@@ -42,6 +42,11 @@ Light up characters to tell the time, or drop in a 3D model, logo or word and wa
 - Five entrance effects, including code that types itself, compiles and reveals the object
 - Your choice of characters, colours, light and detail, up to 400 characters across
 
+**Video**
+- Any MP4, WebM or MOV becomes an animation made of characters, with its sound kept in the export
+- Up to 30 seconds at a time: a longer video opens in a trimmer where you choose the part
+- Contrast, smooth shading, outlines, the video's own colours, and any frame size
+
 **Output**
 - MP4 or WebM, rendered frame by frame in current browsers, so clips do not stutter
 - 14 frame sizes from Shorts to 4K, or type your own
@@ -77,6 +82,7 @@ Each frame, the object is rendered very small, about one pixel block per charact
 
 | Where | What |
 | --- | --- |
+| `src/video/` | Video tab: exact frame reading, pictures to characters, the trimmer and export with sound |
 | `src/engine/` | Glyphs, digit mask, time, quine, motion, effects and the canvas painter |
 | `src/three/` | Loading files, reading Blender files, and turning renders into characters |
 | `src/codegen/` | The Python, JavaScript and C programs you can download |

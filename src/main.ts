@@ -18,7 +18,7 @@ window.addEventListener('hashchange', () => { if (location.hash.length > 4) stud
 for (const el of document.querySelectorAll<HTMLElement>('[data-open]')) {
   el.addEventListener('click', (e) => {
     e.preventDefault();
-    studio.setTab(el.dataset.open as 'clock' | 'anim');
+    studio.setTab(el.dataset.open as 'clock' | 'anim' | 'video');
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     root.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
     root.querySelector<HTMLElement>('[role=tab][aria-selected=true]')?.focus({ preventScroll: true });

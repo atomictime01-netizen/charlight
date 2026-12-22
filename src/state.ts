@@ -23,7 +23,16 @@ export function sizeOf(f: Frame): [number, number] {
 /** Very tall or wide frames would need millions of characters, so columns are limited to what stays smooth. */
 export function fitCols(cols: number, f: Frame, cellAspect: number): number {
   const [W, H] = sizeOf(f);
-  return Math.max(4, Math.min(cols, Math.floor(Math.sqrt((110_000 * W) / (H * cellAspect)))));
+  return fitColsTo(cols, W, H, cellAspect);
+}
+export const fitColsTo = (cols: number, W: number, H: number, cellAspect: number) =>
+  Math.max(4, Math.min(cols, Math.floor(Math.sqrt((110_000 * W) / (H * cellAspect)))));
+/** The Video tab can also take the shape of the video itself, drawn with its long side at Full HD so the characters stay sharp. */
+export function videoSize(v: Pick<VideoState, 'aspect' | 'w' | 'h'>, source?: { width: number; height: number } | null): [number, number] {
+  if (v.aspect !== 'match') return sizeOf(v as Frame);
+  if (!source || !(source.width > 0 && source.height > 0)) return [1920, 1080];
+  const k = 1920 / Math.max(source.width, source.height);
+  return [evenSize(source.width * k), evenSize(source.height * k)];
 }
 export const MONO_FONTS = ['JetBrains Mono', 'IBM Plex Mono', 'Space Mono', 'VT323'] as const;
 export const SHAPES = ['donut', 'sphere', 'cube', 'knot', 'gem', 'heart', 'star', 'helix', 'mug', 'rocket', 'robot'] as const;
@@ -60,7 +69,21 @@ export interface AnimState {
   light: number; lightY: number; contrast: number; edges: boolean;
   font: string; bold: boolean;
 }
-export interface State { tab: 'clock' | 'anim'; clock: ClockState; anim: AnimState }
+/** How a video is drawn. The video itself and the part chosen from it never go into a link. */
+export interface VideoState {
+  aspect: Aspect | 'match'; w: number; h: number;
+  /** when the frame is not the video's shape: fill it and lose the edges, or show it all with space around */
+  crop: 'fill' | 'fit';
+  cols: number;
+  fill: 'ramp' | 'code'; ramp: keyof typeof RAMPS | 'custom'; chars: string;
+  codeSource: 'site' | 'donut' | 'css' | 'custom'; code: string;
+  color: 'one' | 'gradient' | 'video'; ink: string; ink2: string; bg: string; glow: number;
+  contrast: number; invert: boolean; dither: boolean; edges: boolean;
+  font: string; bold: boolean;
+  /** keep the video's sound in the export */
+  sound: boolean;
+}
+export interface State { tab: 'clock' | 'anim' | 'video'; clock: ClockState; anim: AnimState; video: VideoState }
 
 export const DEFAULTS: State = {
   tab: 'clock',
@@ -78,6 +101,12 @@ export const DEFAULTS: State = {
     color: 'one', ink: '#f4f6f8', ink2: '#6ea8ff', bg: '#0d0f12', glow: 0.25,
     light: -25, lightY: 30, contrast: 1, edges: false, font: 'JetBrains Mono', bold: false,
   },
+  video: {
+    aspect: 'match', w: 1920, h: 1080, crop: 'fill', cols: 160,
+    fill: 'ramp', ramp: 'donut', chars: '.:oO0@', codeSource: 'donut', code: '',
+    color: 'one', ink: '#f4f6f8', ink2: '#6ea8ff', bg: '#0d0f12', glow: 0.2,
+    contrast: 1, invert: false, dither: false, edges: false, font: 'JetBrains Mono', bold: true, sound: true,
+  },
 };
 
 type Rule = (v: unknown) => boolean;
@@ -91,7 +120,7 @@ const aspect = one(...FRAMES.map((f) => f[0]), 'custom');
 const side: Rule = (v) => int(FRAME_MIN, FRAME_MAX)(v) && (v as number) % 2 === 0;
 const MAX_TEXT = 6000;
 
-const RULES: { clock: Record<keyof ClockState, Rule>; anim: Record<keyof AnimState, Rule> } = {
+const RULES: { clock: Record<keyof ClockState, Rule>; anim: Record<keyof AnimState, Rule>; video: Record<keyof VideoState, Rule> } = {
   clock: {
     mode: one('clock', 'countdown', 'stopwatch'), minutes: int(0, 5999), secs: int(0, 59),
     source: one('site', 'donut', 'css', 'custom', 'quine'), text: str(MAX_TEXT), dense: bool,
@@ -110,13 +139,20 @@ const RULES: { clock: Record<keyof ClockState, Rule>; anim: Record<keyof AnimSta
     color: one('one', 'gradient', 'object'), ink: hex, ink2: hex, bg: hex, glow: num(0, 1),
     light: num(-180, 180), lightY: num(-80, 80), contrast: num(0.4, 2.5), edges: bool, font: one(...MONO_FONTS), bold: bool,
   },
+  video: {
+    aspect: (v) => v === 'match' || aspect(v), w: side, h: side, crop: one('fill', 'fit'), cols: int(20, MAX_COLS),
+    fill: one('ramp', 'code'), ramp: one(...Object.keys(RAMPS), 'custom'), chars: str(100),
+    codeSource: one('site', 'donut', 'css', 'custom'), code: str(MAX_TEXT),
+    color: one('one', 'gradient', 'video'), ink: hex, ink2: hex, bg: hex, glow: num(0, 1),
+    contrast: num(0.4, 2.5), invert: bool, dither: bool, edges: bool, font: one(...MONO_FONTS), bold: bool, sound: bool,
+  },
 };
 
 /** Only differences from the defaults go into the link. */
 export function encode(s: State): { hash: string; trimmed: boolean } {
   const out: Record<string, unknown> = { t: s.tab };
   let trimmed = false;
-  for (const part of ['clock', 'anim'] as const) {
+  for (const part of ['clock', 'anim', 'video'] as const) {
     const diff: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(s[part])) {
       if (v === (DEFAULTS[part] as unknown as Record<string, unknown>)[k]) continue;
@@ -137,8 +173,8 @@ export function decode(hash: string): State {
   try {
     const bin = atob(hash.replace(/^#/, '').replace(/-/g, '+').replace(/_/g, '/'));
     const raw = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
-    if (raw.t === 'anim') s.tab = 'anim';
-    for (const part of ['clock', 'anim'] as const) {
+    if (raw.t === 'anim' || raw.t === 'video') s.tab = raw.t;
+    for (const part of ['clock', 'anim', 'video'] as const) {
       const src = raw[part];
       if (!src || typeof src !== 'object') continue;
       for (const [k, rule] of Object.entries(RULES[part])) {
