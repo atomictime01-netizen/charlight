@@ -85,7 +85,7 @@ footer p { margin: 0; }
 .ghost:hover, .filebtn:hover { background: var(--w2); }
 .solid { background: var(--wt); color: #111; border-color: var(--wt); font-weight: 600; }
 .solid:hover { background: #fff; }
-.work { display: grid; grid-template-columns: 272px minmax(0, 1fr) 272px; height: clamp(540px, 74vh, 780px); }
+.work { position: relative; display: grid; grid-template-columns: 272px minmax(0, 1fr) 272px; height: clamp(540px, 74vh, 780px); }
 .full .work { flex: 1; height: auto; min-height: 0; }
 .panel { overflow-y: auto; background: var(--w1); min-height: 0; scrollbar-width: thin; scrollbar-color: var(--w3) transparent; }
 .panel.left { grid-column: 1; grid-row: 1; border-right: 1px solid #000; }
@@ -121,6 +121,11 @@ footer p { margin: 0; }
 #stage.grab { cursor: grab; }
 #stage.grab:active { cursor: grabbing; }
 .stage.drop::after { content: 'Drop to animate it'; position: absolute; inset: 0; display: grid; place-items: center; background: rgb(20 21 23 / .88); border: 2px dashed var(--wm); border-radius: 8px; font-size: 18px; font-weight: 600; }
+.vdrop { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; text-align: center; padding: 20px; border: 1px dashed var(--w3); border-radius: 8px; }
+.vdrop-title { font: 300 clamp(22px, 2.6vw, 30px)/1.2 var(--serif); letter-spacing: -.01em; margin: 0 0 14px; }
+.vdrop-btn { cursor: pointer; padding: 11px 22px; margin-bottom: 12px; }
+.vdrop .hint { margin: 0; }
+.vtrim { width: 100%; margin: 2px 0 10px; }
 .busy, .toast, .progress { position: absolute; left: 50%; translate: -50% 0; background: #2b2d31; color: var(--wt); border-radius: 10px; padding: 10px 16px; margin: 0; box-shadow: 0 8px 24px rgb(0 0 0 / .5); }
 .busy { top: 16px; }
 .toast { bottom: 16px; max-width: calc(100% - 24px); width: max-content; text-align: center; }
@@ -175,7 +180,7 @@ input[type='color']::-webkit-color-swatch { border: 0; }
 .shapes button[aria-pressed='true'], .digits button[aria-pressed='true'] { background: var(--wt); color: #111; }
 .filebox { margin-bottom: 12px; }
 .filebtn { display: block; text-align: center; cursor: pointer; }
-#file:focus-visible + .filebtn { outline: 2px solid #8db8ff; outline-offset: 2px; }
+#file:focus-visible + .filebtn, #vfile:focus-visible + .filebtn { outline: 2px solid #8db8ff; outline-offset: 2px; }
 .fname { display: block; margin-top: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .exports { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
 .exports .phone { display: none; }

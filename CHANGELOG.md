@@ -8,6 +8,9 @@ Notable changes to Charlight. The format follows [Keep a Changelog](https://keep
 
 - MIT license, third-party notices and contributor documents
 - Quine mode for the countdown and stopwatch; a saved one starts when the file opens
+- Video tab: turn an MP4, WebM or MOV into an animation made of characters, and export it with its sound
+- A trimmer for videos longer than 30 seconds, to choose the part that gets converted
+- Video clips can be downloaded as one Python or Node.js file that plays them in a terminal
 
 ### Fixed
 

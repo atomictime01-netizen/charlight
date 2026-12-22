@@ -1,0 +1,76 @@
+.trim { position: absolute; inset: 0; z-index: 5; background: var(--w0); color: var(--wt); font-size: 14px; line-height: 1.4; text-align: left; outline: 0; }
+.trim :focus-visible { outline-color: #8db8ff; }
+/* sticky and never taller than the screen, so the buttons stay in reach when the host is a long page on a phone */
+.trim-in { position: sticky; top: 0; display: flex; flex-direction: column; gap: 14px; height: 100%; max-height: 100vh; max-height: 100dvh; padding: 20px; overflow: hidden auto; }
+.trim-in > * { flex: none; }
+.trim-top { text-align: center; }
+.trim h2 { margin: 0; font: 400 24px/1.2 var(--serif); letter-spacing: -.01em; }
+.trim-top p { margin: 6px auto 0; color: var(--wm); text-wrap: balance; }
+.trim .trim-view { position: relative; flex: 1 1 0; min-height: 120px; background: #0d0e10; border-radius: 8px; overflow: hidden; }
+.trim-view video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.trim-play { display: flex; justify-content: center; gap: 8px; }
+.trim-toggle { min-width: 84px; }
+.trim-sound { min-width: 132px; }
+.trim-sound:disabled { color: var(--wm); cursor: default; background: none; }
+
+.trim-time { padding: 0 14px; }
+.trim-strip { height: 52px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+.trim-track { position: relative; height: 100%; }
+.trim-track > * { position: absolute; top: 0; left: 0; height: 100%; }
+.trim-track > .trim-film { width: 100%; display: flex; overflow: hidden; border-radius: 3px; background: repeating-linear-gradient(90deg, var(--w2) 0 63px, var(--w1) 63px 64px); pointer-events: none; }
+.trim-film > canvas { flex: 1 1 0; min-width: 0; height: 100%; object-fit: cover; }
+.trim-cells { position: absolute; inset: 0 auto 0 0; }
+.trim-cell { position: absolute; top: 0; height: 100%; background: var(--w2); box-shadow: inset -1px 0 var(--w1); }
+.trim-cell canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
+.trim-dim { background: rgb(13 14 16 / .72); pointer-events: none; }
+.trim-body { border-block: 3px solid var(--wt); cursor: grab; }
+.trim-start, .trim-end { z-index: 1; width: 14px; background: var(--wt); cursor: ew-resize; }
+.trim-start { margin-left: -14px; border-radius: 7px 0 0 7px; }
+.trim-end { border-radius: 0 7px 7px 0; }
+.trim-start::after, .trim-end::after { content: ''; position: absolute; left: 6px; top: 50%; width: 2px; height: 18px; margin-top: -9px; border-radius: 2px; background: #3a3d42; }
+/* bigger than they look, for fingers: outwards, and a little way in when there is room */
+.trim-start::before, .trim-end::before { content: ''; position: absolute; inset-block: 0; }
+.trim-start::before { left: -16px; right: calc(-1 * var(--inner, 0px)); }
+.trim-end::before { right: -16px; left: calc(-1 * var(--inner, 0px)); }
+.trim-off { opacity: 0; pointer-events: none; }
+.trim-start:focus-visible, .trim-end:focus-visible { z-index: 2; }
+.trim-body:focus-visible { outline: 0; }
+.trim-body:focus-visible::after { content: ''; position: absolute; inset: -7px -18px; border: 2px solid #8db8ff; border-radius: 11px; pointer-events: none; }
+.trim-body:not([role]) { border: 3px solid var(--wt); border-radius: 6px; }
+.trim-body:not([role])::before { content: ''; position: absolute; inset: -3px -11px; }
+.trim-dragging, .trim-dragging .trim-strip, .trim-dragging .trim-body { cursor: grabbing; }
+.trim-track > .trim-head { width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .65); pointer-events: none; }
+.trim-ends { display: flex; justify-content: space-between; margin-top: 6px; color: var(--wm); font-size: 13px; font-variant-numeric: tabular-nums; }
+.trim-ends > span { flex: 1; }
+.trim-ends > :nth-child(2) { text-align: center; }
+.trim-ends > :last-child { text-align: right; }
+.trim-ends + .trim-strip { margin-top: 12px; }
+
+.trim-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 0 14px; }
+.trim-read { display: flex; margin: 0; color: var(--wm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.trim-read span + span::before { content: '\00b7'; margin: 0 8px; }
+.trim-read b { color: var(--wt); font-weight: 500; }
+.trim-go { display: flex; gap: 8px; margin-left: auto; }
+
+@media (max-width: 640px), (pointer: coarse) {
+  .trim button { min-height: 44px; }
+}
+@media (max-width: 640px) {
+  .trim-in { gap: 12px; padding: 14px 12px; }
+  .trim h2 { font-size: 21px; }
+  .trim-top p { margin-top: 4px; font-size: 13px; }
+  .trim-play > * { flex: 1; }
+  .trim-foot { flex-direction: column; align-items: stretch; padding: 0; }
+  .trim-read { justify-content: center; }
+  .trim-go { margin: 0; }
+  .trim-go > * { flex: 1; }
+}
+@media (max-width: 350px) {
+  .trim-read { font-size: 13px; }
+  .trim-read span + span::before { margin: 0 5px; }
+}
+@media (max-height: 520px) {
+  .trim-in { gap: 8px; padding-block: 10px; }
+  .trim-strip { height: 44px; }
+  .trim-foot { position: sticky; bottom: -10px; z-index: 3; padding-block: 8px; background: var(--w0); }
+}

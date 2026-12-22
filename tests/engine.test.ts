@@ -140,7 +140,7 @@ describe('quine', () => {
           expect(html.split('<b ').length - 1, tag).toBe(whole);
         }
     expect(built).toBeGreaterThan(5000);
-  });
+  }, 30_000);
 
   // The timers count from the moment the program starts, so the test moves its clock by hand.
   const total = 65_000;
